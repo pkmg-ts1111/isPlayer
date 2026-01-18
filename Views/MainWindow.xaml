@@ -32,9 +32,52 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="PlayerButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#FFFF00"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00EEEE" Offset="0.0"/>
+                        <GradientStop Color="#0000EE" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!-- MouseOver -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#009933"/>
+                    <Setter Property="Foreground" Value="#CCCCCC"/>
+                </Trigger>
+                <!-- Click -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#007ACC"/>
+                </Trigger>
+                <!-- Disable -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#1E1E1E"/>
+                    <Setter Property="Foreground" Value="#808080"/>
+                    <Setter Property="BorderBrush" Value="#2D2D30"/>
+                </Trigger>
+
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid Background="#111111">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -42,7 +85,7 @@
         </Grid.RowDefinitions>
 
         <!-- Row 0: Menu + Controls -->
-        <Grid Grid.Row="0" Background="#F5F5F5">
+        <Grid Grid.Row="0" Background="DarkBlue">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
@@ -51,40 +94,44 @@
             </Grid.ColumnDefinitions>
 
             <!-- Menu -->
-            <Menu Grid.Column="0" VerticalAlignment="Center">
+            <Menu Grid.Column="0" VerticalAlignment="Center" Background="DarkBlue" Foreground="AliceBlue">
                 <MenuItem Header="File">
-                    <MenuItem Header="Open files" Command="{Binding OpenFilesCommand}"/>
-                    <MenuItem Header="Open directory" Command="{Binding OpenDirectoryCommand}"/>
+                    <MenuItem Header="Open files" Command="{Binding OpenFilesCommand}"
+                              Foreground="DarkBlue" Background="AliceBlue"/>
+                    <MenuItem Header="Open directory" Command="{Binding OpenDirectoryCommand}"
+                              Foreground="DarkBlue" Background="AliceBlue"/>
                 </MenuItem>
                 <MenuItem Header="Play">
-                    <MenuItem Header="Stop after current" IsCheckable="True" IsChecked="{Binding StopAfterCurrent}"/>
+                    <MenuItem Header="Stop after current" IsCheckable="True" IsChecked="{Binding StopAfterCurrent}"
+                              Foreground="DarkBlue" Background="AliceBlue"/>
                 </MenuItem>
                 <MenuItem Header="Help">
-                    <MenuItem Header="About" Command="{Binding ShowAboutCommand}"/>
+                    <MenuItem Header="About" Command="{Binding ShowAboutCommand}"
+                              Foreground="DarkBlue" Background="AliceBlue"/>
                 </MenuItem>
             </Menu>
 
             <!-- Control Buttons -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,5,10,5">
-                <Button Content="⏹" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding StopCommand}" IsEnabled="{Binding IsStopEnabled}"/>
-                <Button Content="▶" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding PlayCommand}" IsEnabled="{Binding IsPlayPauseEnabled}"/>
-                <Button Content="⏸" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding PauseCommand}" IsEnabled="{Binding IsPlayPauseEnabled}"/>
-                <Button Content="⏮" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding PreviousCommand}" IsEnabled="{Binding IsPrevNextEnabled}"/>
-                <Button Content="⏭" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding NextCommand}" IsEnabled="{Binding IsPrevNextEnabled}"/>
-                <Button Content="{Binding RepeatIcon}" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding ToggleRepeatCommand}"/>
+                <Button Content="⏹" Command="{Binding StopCommand}" IsEnabled="{Binding IsStopEnabled}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
+                <Button Content="▶" Command="{Binding PlayCommand}" IsEnabled="{Binding IsPlayEnabled}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
+                <Button Content="⏸" Command="{Binding PauseCommand}" IsEnabled="{Binding IsPauseEnabled}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
+                <Button Content="⏮" Command="{Binding PreviousCommand}" IsEnabled="{Binding IsPrevNextEnabled}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
+                <Button Content="⏭" Command="{Binding NextCommand}" IsEnabled="{Binding IsPrevNextEnabled}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
+                <Button Content="{Binding RepeatIcon}" Command="{Binding ToggleRepeatCommand}"
+                        Style="{StaticResource PlayerButtonStyle}"/>
             </StackPanel>
 
             <!-- Volume Slider -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0" VerticalAlignment="Center">
-                <TextBlock Text="🔊" FontSize="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBlock Text="🔊" Foreground="#AAFFFF" FontSize="16" VerticalAlignment="Center" Margin="0,0,5,0"/>
                 <Slider Width="100" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
-                <TextBlock Text="{Binding Volume}" Width="30" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                <TextBlock Text="{Binding Volume}" Foreground="#AAFFFF" Width="30" VerticalAlignment="Center" Margin="5,0,0,0"/>
             </StackPanel>
 
             <!-- Progress Slider -->
@@ -95,13 +142,13 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="{Binding CurrentTime}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <Slider Grid.Column="1" Style="{StaticResource RoundThumbSlider}"
+                <TextBlock Grid.Column="0" Text="{Binding CurrentTime}" Foreground="#AAFFFF" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <Slider Grid.Column="1" Style="{StaticResource RoundThumbSlider}" Foreground="#AAFFFF"
                         Minimum="0" Maximum="{Binding MaxProgress}" Value="{Binding Progress}"
                         PreviewMouseDown="ProgressSlider_PreviewMouseDown"
                         PreviewMouseUp="ProgressSlider_PreviewMouseUp"
                         VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="2" Text="{Binding TotalTime}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                <TextBlock Grid.Column="2" Text="{Binding TotalTime}" Foreground="#AAFFFF" VerticalAlignment="Center" Margin="5,0,0,0"/>
             </Grid>
         </Grid>
 
@@ -122,7 +169,9 @@
                               Drop="ListView_Drop"
                               DragEnter="ListView_DragEnter"
                               MouseDoubleClick="ListView_MouseDoubleClick"
-                              SelectionMode="Extended">
+                              SelectionMode="Extended"
+                              Background="#444444"
+                              AlternationCount="2">
                         <ListView.View>
                             <GridView>
                                 <GridViewColumn Header="Date" Width="80" DisplayMemberBinding="{Binding Date}"/>
@@ -133,15 +182,21 @@
                         </ListView.View>
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
-                                <Setter Property="Foreground" Value="#AAAAAA"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="Foreground" Value="#BBBBBB"/>
                                 <Setter Property="Background">
                                     <Setter.Value>
-                                        <SolidColorBrush Color="#003CBB"/>
+                                        <SolidColorBrush Color="#001055"/>
                                     </Setter.Value>
                                 </Setter>
                                 <Style.Triggers>
                                     <Trigger Property="ItemsControl.AlternationIndex" Value="1">
-                                        <Setter Property="Background" Value="#002566"/>
+                                        <Setter Property="Background" Value="#002666"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#44BBEE"/>
+                                        <Setter Property="Background" Value="#00AAFF"/>
+                                        <Setter Property="Foreground" Value="#333333"/>
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter Property="Background" Value="#0055FF"/>
@@ -166,6 +221,7 @@
                     <MenuItem Header="New" Click="MenuNewPlaylist_Click"/>
                     <MenuItem Header="Delete" Click="MenuDeletePlaylist_Click"/>
                     <MenuItem Header="Rename" Click="MenuRenamePlaylist_Click"/>
+                    <Separator/>
                     <MenuItem Header="Save" Click="MenuSavePlaylist_Click"/>
                     <MenuItem Header="Load" Click="MenuLoadPlaylist_Click"/>
                 </ContextMenu>

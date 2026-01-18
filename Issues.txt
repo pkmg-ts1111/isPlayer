@@ -13,6 +13,7 @@ Bugs:
 ====
 Shortcomings:
 1. ListView 配色不符提出的需求，主視窗的配色也不理想
+  -> 選單控制列顏色統一、playlist 奇偶行不同色、底色改深灰
 2. RepeatMode 與 Volume 應記錄下來
 
 
