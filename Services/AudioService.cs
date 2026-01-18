@@ -1,22 +1,9 @@
 ﻿using System;
 using NAudio.Wave;
+using isPlayer.Common;
 
 namespace isPlayer.Services
 {
-    public enum PlayState
-    {
-        Stopped,
-        Playing,
-        Paused
-    }
-
-    public enum RepeatMode
-    {
-        None,
-        All,
-        One
-    }
-
     public class AudioService : IDisposable
     {
         private IWavePlayer? wavePlayer;

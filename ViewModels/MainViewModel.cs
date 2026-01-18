@@ -1,8 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
-using isPlayer.Models;
-using isPlayer.Services;
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -11,6 +9,9 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using isPlayer.Models;
+using isPlayer.Services;
+using isPlayer.Common;
 
 namespace isPlayer.ViewModels
 {
@@ -100,6 +101,11 @@ namespace isPlayer.ViewModels
             var data = playlistService.LoadPlaylists();
             if (data != null && data.Playlists.Count > 0)
             {
+		// shortcomings [2] vvv
+                Volume = data.AppVolume;
+                repeatMode = data.AppRepeat;
+                RepeatIconUpdate();
+		// shortcomings [2] ^^^
                 foreach (var playlist in data.Playlists)
                 {
                     var tabItem = new TabItemViewModel
@@ -110,6 +116,9 @@ namespace isPlayer.ViewModels
                     Playlists.Add(tabItem);
                 }
                 SelectedPlaylist = Playlists[0];
+		// shortcomings [2]
+                if (SelectedPlaylist?.Tracks.Count > 0)
+                    SelectedPlaylist.SelectedTrack = SelectedPlaylist.Tracks[0];
             }
             else
             {
@@ -122,6 +131,10 @@ namespace isPlayer.ViewModels
             var data = new AppData
             {
                 AppName = "isPlayer",
+		// shortcomings [2] vvv
+                AppVolume = this.Volume,
+                AppRepeat = this.repeatMode,
+		// shortcomings [2] ^^^
                 Playlists = Playlists.Select(p => new PlaylistData
                 {
                     Header = p.Header,
@@ -210,7 +223,7 @@ namespace isPlayer.ViewModels
         private void Play()
         {
 	        // bug issue [2-1]
-            if (audioService.CurrentState == Services.PlayState.Paused)
+            if (audioService.CurrentState == Common.PlayState.Paused)
             {
                 audioService.Resume();
                 UpdateStatusForPlaying();
@@ -225,13 +238,13 @@ namespace isPlayer.ViewModels
         private void Pause()
         {
 	        // bug issue [2-1]
-            if (audioService.CurrentState == Services.PlayState.Playing)
+            if (audioService.CurrentState == Common.PlayState.Playing)
             {
                 audioService.Pause();
                 StatusText = "Pause...";
             }
 	        // bug issue [2-1]
-            else if (audioService.CurrentState == Services.PlayState.Paused)
+            else if (audioService.CurrentState == Common.PlayState.Paused)
             {
                 audioService.Resume();
                 UpdateStatusForPlaying();
@@ -278,12 +291,12 @@ namespace isPlayer.ViewModels
         [RelayCommand]
         private void Previous()
         {
-            if (SelectedPlaylist == null) return;
+            if (SelectedPlaylist == null || currentTrack == null) return;
 
             int index = SelectedPlaylist.Tracks.IndexOf(currentTrack);
             if (index > 0)
             {
-	        // bug issue [2-2] vvv 
+	            // bug issue [2-2] vvv 
                 Stop();
                 PlayTrack(SelectedPlaylist.Tracks[index - 1]);
             }
@@ -292,12 +305,12 @@ namespace isPlayer.ViewModels
         [RelayCommand]
         private void Next()
         {
-            if (SelectedPlaylist == null) return;
+            if (SelectedPlaylist == null || currentTrack == null) return;
 
             int index = SelectedPlaylist.Tracks.IndexOf(currentTrack);
             if (index >= 0 && index < SelectedPlaylist.Tracks.Count - 1)
             {
-	        // bug issue [2-2] vvv 
+	            // bug issue [2-2] vvv 
                 Stop();
                 PlayTrack(SelectedPlaylist.Tracks[index + 1]);
             }
@@ -400,7 +413,7 @@ namespace isPlayer.ViewModels
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
-            if (!isDraggingProgress && audioService.CurrentState == Services.PlayState.Playing)
+            if (!isDraggingProgress && audioService.CurrentState == Common.PlayState.Playing)
             {
                 Progress = audioService.CurrentTime.TotalSeconds;
                 CurrentTime = audioService.CurrentTime.ToString(@"mm\:ss");
@@ -461,12 +474,12 @@ namespace isPlayer.ViewModels
 
         private void UpdateButtonStates()
         {
-            IsStopEnabled = audioService.CurrentState != Services.PlayState.Stopped;
+            IsStopEnabled = audioService.CurrentState != Common.PlayState.Stopped;
             IsPlayEnabled = true;
-            IsPauseEnabled = audioService.CurrentState != Services.PlayState.Stopped;
-            IsPrevNextEnabled = audioService.CurrentState != Services.PlayState.Stopped;
+            IsPauseEnabled = audioService.CurrentState != Common.PlayState.Stopped;
+            IsPrevNextEnabled = audioService.CurrentState != Common.PlayState.Stopped;
 
-            PlayPauseIcon = audioService.CurrentState == Services.PlayState.Playing ? "⏸" : "▶";
+            PlayPauseIcon = audioService.CurrentState == Common.PlayState.Playing ? "⏸" : "▶";
         }
 
         private void UpdateStatusForPlaying()
