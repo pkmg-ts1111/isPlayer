@@ -67,8 +67,13 @@ namespace isPlayer.ViewModels
         private TrackItem? currentTrack;
         private bool isDraggingProgress = false;
 
-        public MainViewModel()
+	// bug issue [1] vvv 
+        private readonly IDialogService _dialogService;
+
+        public MainViewModel(IDialogService dialogService)
         {
+            _dialogService = dialogService;
+	// bug issue [1] ^^^
             audioService = new AudioService();
             playlistService = new PlaylistService();
             metadataService = new MetadataService();
@@ -147,11 +152,24 @@ namespace isPlayer.ViewModels
             }
         }
 
+	// bug issue [1] vvv
+        /*
         [RelayCommand]
         private void ShowAbout()
         {
             MessageBox.Show("isPlayer\nA simple audio player.\n\nDeveloped by OpenAI.", "About isPlayer", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+        */
+
+        [RelayCommand]
+        private void ShowAbout()
+        {
+            _dialogService.ShowAbout();
+        }
+	// bug issue [1] ^^^
+
+
+
 
         private void AddFiles(string[] filePaths)
         {

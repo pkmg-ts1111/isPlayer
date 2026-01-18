@@ -17,7 +17,8 @@ namespace isPlayer.Views
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = new MainViewModel();
+            // bug issue [1]
+            //DataContext = new MainViewModel();
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

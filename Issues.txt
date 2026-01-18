@@ -2,10 +2,14 @@
 
 ====
 Bugs:
+1. 未顯示自製的 AboutWindow
+  -> 已改為顯示自製的 AboutWindow
+2. 整個 playback 流程有點錯亂，Prev / Next 基本上會當掉
 
 
 ====
 Shortcomings:
+1. ListView 配色不符提出的需求，主視窗的配色也不理想
 
 
 ====
@@ -14,3 +18,5 @@ Feature Requests:
 
 ====
 Miscellaneous:
+1. Converters 似乎沒用到，可以刪除
+  -> 已刪除 Converters

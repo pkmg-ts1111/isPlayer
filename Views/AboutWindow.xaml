@@ -1,0 +1,26 @@
+﻿<Window x:Class="isPlayer.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:isPlayer.Models"
+        Title="About isPlayer" Height="200" Width="400"
+        WindowStartupLocation="CenterOwner"
+        Background="#111144">
+    <Window.DataContext>
+        <vm:AppData/>
+    </Window.DataContext>
+    <Grid>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock FontSize="24" Foreground="White" FontWeight="Bold" TextAlignment="Center">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0} v{1}">
+                        <Binding Path="AppName"/>
+                        <Binding Path="AppVersion"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+            <TextBlock Text=".NET 8 WPF MVVM Audio Player" Foreground="#AAAAAA" Margin="0,10,0,0" TextAlignment="Center"/>
+            <TextBlock Text="Powered by NAudio / TagLib#" Foreground="#AAAAAA" Margin="0,4,0,0" TextAlignment="Center"/>
+            <TextBlock Text="Maintenance by IvanTseng" Foreground="#AAAAAA" Background="#222266" Margin="0,8,0,0" TextAlignment="Right"/>
+        </StackPanel>
+    </Grid>
+</Window>
