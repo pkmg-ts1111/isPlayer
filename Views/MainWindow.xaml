@@ -68,8 +68,10 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,5,10,5">
                 <Button Content="⏹" Width="40" Height="40" FontSize="20" Margin="2"
                         Command="{Binding StopCommand}" IsEnabled="{Binding IsStopEnabled}"/>
-                <Button Content="{Binding PlayPauseIcon}" Width="40" Height="40" FontSize="20" Margin="2"
-                        Command="{Binding PlayPauseCommand}" IsEnabled="{Binding IsPlayPauseEnabled}"/>
+                <Button Content="▶" Width="40" Height="40" FontSize="20" Margin="2"
+                        Command="{Binding PlayCommand}" IsEnabled="{Binding IsPlayPauseEnabled}"/>
+                <Button Content="⏸" Width="40" Height="40" FontSize="20" Margin="2"
+                        Command="{Binding PauseCommand}" IsEnabled="{Binding IsPlayPauseEnabled}"/>
                 <Button Content="⏮" Width="40" Height="40" FontSize="20" Margin="2"
                         Command="{Binding PreviousCommand}" IsEnabled="{Binding IsPrevNextEnabled}"/>
                 <Button Content="⏭" Width="40" Height="40" FontSize="20" Margin="2"

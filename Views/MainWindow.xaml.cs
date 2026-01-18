@@ -68,7 +68,7 @@ namespace isPlayer.Views
         {
             if (sender is ListView listView && listView.SelectedItem is TrackItem)
             {
-                ViewModel.PlayPauseCommand.Execute(null);
+                ViewModel.PlayCommand.Execute(null);
             }
         }
 

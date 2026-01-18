@@ -12,7 +12,7 @@ namespace isPlayer.Services
 
     public enum RepeatMode
     {
-        Normal,
+        None,
         All,
         One
     }

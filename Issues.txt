@@ -5,6 +5,8 @@ Bugs:
 1. 未顯示自製的 AboutWindow
   -> 已改為顯示自製的 AboutWindow
 2. 整個 playback 流程有點錯亂，Prev / Next 基本上會當掉
+  2.1- Play/Pause 放同個按鈕會讓判定邏輯出錯，應該分開 -> 已分開
+  2.2- Next/Prev 以及 double click 的行為不正確
 
 
 ====
@@ -20,3 +22,4 @@ Feature Requests:
 Miscellaneous:
 1. Converters 似乎沒用到，可以刪除
   -> 已刪除 Converters
+2. RepeatMode.Normal 改為 RepeatMode.None、repeatIcon 從 ⟳ 改為 ➡️

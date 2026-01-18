@@ -48,8 +48,13 @@ namespace isPlayer.ViewModels
         [ObservableProperty]
         private bool isStopEnabled = false;
 
+        // bug issue [2-1] vvv
         [ObservableProperty]
-        private bool isPlayPauseEnabled = true;
+        private bool isPlayEnabled = true;
+
+        [ObservableProperty]
+        private bool isPauseEnabled = false;
+        // bug issue [2-1] ^^^
 
         [ObservableProperty]
         private bool isPrevNextEnabled = false;
@@ -58,22 +63,22 @@ namespace isPlayer.ViewModels
         private string playPauseIcon = "▶";
 
         [ObservableProperty]
-        private string repeatIcon = "⟳";
+        private string repeatIcon = "➡️";
 
         [ObservableProperty]
         private bool stopAfterCurrent = false;
 
-        private RepeatMode repeatMode = RepeatMode.Normal;
+        private RepeatMode repeatMode = RepeatMode.None;
         private TrackItem? currentTrack;
         private bool isDraggingProgress = false;
 
-	// bug issue [1] vvv 
+	    // bug issue [1] vvv 
         private readonly IDialogService _dialogService;
 
         public MainViewModel(IDialogService dialogService)
         {
             _dialogService = dialogService;
-	// bug issue [1] ^^^
+	        // bug issue [1] ^^^
             audioService = new AudioService();
             playlistService = new PlaylistService();
             metadataService = new MetadataService();
@@ -152,7 +157,7 @@ namespace isPlayer.ViewModels
             }
         }
 
-	// bug issue [1] vvv
+	    // bug issue [1] vvv
         /*
         [RelayCommand]
         private void ShowAbout()
@@ -166,9 +171,7 @@ namespace isPlayer.ViewModels
         {
             _dialogService.ShowAbout();
         }
-	// bug issue [1] ^^^
-
-
+	    // bug issue [1] ^^^
 
 
         private void AddFiles(string[] filePaths)
@@ -195,14 +198,10 @@ namespace isPlayer.ViewModels
         }
 
         [RelayCommand]
-        private void PlayPause()
+        private void Play()
         {
-            if (audioService.CurrentState == Services.PlayState.Playing)
-            {
-                audioService.Pause();
-                StatusText = "Pause...";
-            }
-            else if (audioService.CurrentState == Services.PlayState.Paused)
+	        // bug issue [2-1]
+            if (audioService.CurrentState == Services.PlayState.Paused)
             {
                 audioService.Resume();
                 UpdateStatusForPlaying();
@@ -210,6 +209,23 @@ namespace isPlayer.ViewModels
             else
             {
                 PlaySelectedTrack();
+            }
+        }
+
+        [RelayCommand]
+        private void Pause()
+        {
+	        // bug issue [2-1]
+            if (audioService.CurrentState == Services.PlayState.Playing)
+            {
+                audioService.Pause();
+                StatusText = "Pause...";
+            }
+	    // bug issue [2-1]
+            else if (audioService.CurrentState == Services.PlayState.Paused)
+            {
+                audioService.Resume();
+                UpdateStatusForPlaying();
             }
         }
 
@@ -268,24 +284,30 @@ namespace isPlayer.ViewModels
             }
         }
 
+	    // bug issue [2-1]
+        private void RepeatIconUpdate()
+        {
+            RepeatIcon = repeatMode switch
+            {
+                RepeatMode.None => "➡️",
+                RepeatMode.All => "🔁",
+                RepeatMode.One => "🔂",
+                _ => "➡️"
+            };
+        }
         [RelayCommand]
         private void ToggleRepeat()
         {
             repeatMode = repeatMode switch
             {
-                RepeatMode.Normal => RepeatMode.All,
+                RepeatMode.None => RepeatMode.All,
                 RepeatMode.All => RepeatMode.One,
-                RepeatMode.One => RepeatMode.Normal,
-                _ => RepeatMode.Normal
+                RepeatMode.One => RepeatMode.None,
+                _ => RepeatMode.None
             };
 
-            RepeatIcon = repeatMode switch
-            {
-                RepeatMode.Normal => "⟳",
-                RepeatMode.All => "🔁",
-                RepeatMode.One => "🔂",
-                _ => "⟳"
-            };
+	        // bug issue [2-1]
+            RepeatIconUpdate();
         }
 
         [RelayCommand]
@@ -416,7 +438,7 @@ namespace isPlayer.ViewModels
         private void UpdateButtonStates()
         {
             IsStopEnabled = audioService.CurrentState != Services.PlayState.Stopped;
-            IsPlayPauseEnabled = true;
+            IsPlayEnabled = true;
             IsPrevNextEnabled = audioService.CurrentState != Services.PlayState.Stopped;
 
             PlayPauseIcon = audioService.CurrentState == Services.PlayState.Playing ? "⏸" : "▶";
