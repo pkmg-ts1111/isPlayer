@@ -463,6 +463,7 @@ namespace isPlayer.ViewModels
         {
             IsStopEnabled = audioService.CurrentState != Services.PlayState.Stopped;
             IsPlayEnabled = true;
+            IsPauseEnabled = audioService.CurrentState != Services.PlayState.Stopped;
             IsPrevNextEnabled = audioService.CurrentState != Services.PlayState.Stopped;
 
             PlayPauseIcon = audioService.CurrentState == Services.PlayState.Playing ? "⏸" : "▶";
