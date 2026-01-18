@@ -72,6 +72,9 @@ namespace isPlayer.ViewModels
         private TrackItem? currentTrack;
         private bool isDraggingProgress = false;
 
+	    // bug issue [2-2] vvv 
+        private bool eventChecked = false;
+
 	    // bug issue [1] vvv 
         private readonly IDialogService _dialogService;
 
@@ -83,7 +86,7 @@ namespace isPlayer.ViewModels
             playlistService = new PlaylistService();
             metadataService = new MetadataService();
 
-            audioService.PlaybackStopped += AudioService_PlaybackStopped;
+            // bug issue [2-3]
             audioService.PlaybackStateChanged += AudioService_PlaybackStateChanged;
 
             timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -188,6 +191,12 @@ namespace isPlayer.ViewModels
         [RelayCommand]
         private void Stop()
         {
+	        // bug issue [2-2] vvv 
+            if (eventChecked == true)
+            {
+                audioService.PlaybackStopped -= AudioService_PlaybackStopped;
+                eventChecked = false;
+            }
             audioService.Stop();
             currentTrack = null;
             timer.Stop();
@@ -221,7 +230,7 @@ namespace isPlayer.ViewModels
                 audioService.Pause();
                 StatusText = "Pause...";
             }
-	    // bug issue [2-1]
+	        // bug issue [2-1]
             else if (audioService.CurrentState == Services.PlayState.Paused)
             {
                 audioService.Resume();
@@ -242,6 +251,12 @@ namespace isPlayer.ViewModels
             try
             {
                 currentTrack = track;
+	            // bug issue [2-2] vvv 
+                if (eventChecked == false)
+                {
+                    audioService.PlaybackStopped += AudioService_PlaybackStopped;
+                    eventChecked = true;
+                }
                 audioService.Play(track.FilePath, Volume / 100f);
                 timer.Start();
 
@@ -268,6 +283,8 @@ namespace isPlayer.ViewModels
             int index = SelectedPlaylist.Tracks.IndexOf(currentTrack);
             if (index > 0)
             {
+	        // bug issue [2-2] vvv 
+                Stop();
                 PlayTrack(SelectedPlaylist.Tracks[index - 1]);
             }
         }
@@ -280,6 +297,8 @@ namespace isPlayer.ViewModels
             int index = SelectedPlaylist.Tracks.IndexOf(currentTrack);
             if (index >= 0 && index < SelectedPlaylist.Tracks.Count - 1)
             {
+	        // bug issue [2-2] vvv 
+                Stop();
                 PlayTrack(SelectedPlaylist.Tracks[index + 1]);
             }
         }
@@ -422,6 +441,11 @@ namespace isPlayer.ViewModels
             }
             else if (repeatMode == RepeatMode.All && SelectedPlaylist.Tracks.Count > 0)
             {
+	            // bug issue [2-2] vvv 
+                if (eventChecked == true) {
+                    audioService.PlaybackStopped -= AudioService_PlaybackStopped;
+                    eventChecked = false;
+                }
                 PlayTrack(SelectedPlaylist.Tracks[0]);
             }
             else

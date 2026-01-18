@@ -69,6 +69,9 @@ namespace isPlayer.Services
 
         public void Stop()
         {
+	    // bug issue [2-2] vvv 
+            if (wavePlayer != null)
+                wavePlayer.PlaybackStopped -= OnPlaybackStopped;
             wavePlayer?.Stop();
             wavePlayer?.Dispose();
             audioFileReader?.Dispose();

@@ -6,12 +6,14 @@ Bugs:
   -> 已改為顯示自製的 AboutWindow
 2. 整個 playback 流程有點錯亂，Prev / Next 基本上會當掉
   2.1- Play/Pause 放同個按鈕會讓判定邏輯出錯，應該分開 -> 已分開
-  2.2- Next/Prev 以及 double click 的行為不正確
+  2.2- Next/Prev 以及 double click 的行為不正確 -> 已修正
+  2.3- RepeatMode.All 的行為不正確(從第2首開始播放) -> 已修正(調整訂閱事件)
 
 
 ====
 Shortcomings:
 1. ListView 配色不符提出的需求，主視窗的配色也不理想
+2. RepeatMode 與 Volume 應記錄下來
 
 
 ====
