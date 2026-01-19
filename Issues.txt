@@ -16,10 +16,13 @@ Shortcomings:
   -> 選單控制列顏色統一、playlist 奇偶行不同色、底色改深灰
 2. RepeatMode 與 Volume 應記錄下來
   -> 已記錄 RepeatMode 與 Volume
+3. TitleBar 應顯示 AppName - 曲目名稱
+  -> 修改完成, stopped 顯示 AppName, playing/paused 顯示 [Artist] TrackTitle
 
 
 ====
 Feature Requests:
+1. playlist 的 ContextMenu 新增 Open containing folder
 
 
 ====
@@ -27,3 +30,5 @@ Miscellaneous:
 1. Converters 似乎沒用到，可以刪除
   -> 已刪除 Converters
 2. RepeatMode.Normal 改為 RepeatMode.None、repeatIcon 從 ⟳ 改為 ➡️
+3. 使用自定 icon
+4. StatusBar 修正檔案大小的顯示格式

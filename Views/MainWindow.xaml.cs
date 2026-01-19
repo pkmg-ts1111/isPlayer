@@ -19,7 +19,38 @@ namespace isPlayer.Views
             InitializeComponent();
             // bug issue [1]
             //DataContext = new MainViewModel();
+            // shortcomings [3] vvv
+            var appData = new AppData();
+            Title = $"{appData.AppName} v{appData.AppVersion}";
         }
+
+        public void myOnClosing()
+        {
+            if (DataContext is MainViewModel vm)
+            {
+                vm.RequestClose += () => this.UpdateTitle();
+            }
+        }
+
+        private string _appTitle;
+        public string appTitle
+        {
+            get => _appTitle;
+            set
+            {
+                var appData = new AppData();
+                if (value != string.Empty)
+                {
+                    _appTitle = $"{value}";
+                }
+                else
+                {
+                    _appTitle = $"{appData.AppName} v{appData.AppVersion}";
+                }
+                Title = _appTitle;
+            }
+        }
+        // shortcomings [3] ^^^
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
@@ -69,6 +100,8 @@ namespace isPlayer.Views
             if (sender is ListView listView && listView.SelectedItem is TrackItem)
             {
                 ViewModel.PlayCommand.Execute(null);
+                // shortcomings [3]
+                appTitle = ViewModel.TrackTitle;
             }
         }
 
@@ -181,6 +214,12 @@ namespace isPlayer.Views
                     return result;
             }
             return null;
+        }
+
+        // shortcomings [3] vvv
+        private void UpdateTitle()
+        {
+            appTitle = ViewModel.TrackTitle;
         }
     }
 

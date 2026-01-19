@@ -4,7 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="isPlayer" Height="700" Width="1200"
+        Icon="/Assets/headphone.png"
+        Title="{Binding AppName}" Height="700" Width="1200"
         Background="#AAAAAA"
         WindowStartupLocation="CenterScreen"
         Closing="Window_Closing">

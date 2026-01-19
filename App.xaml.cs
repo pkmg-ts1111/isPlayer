@@ -24,6 +24,8 @@ namespace isPlayer
             {
                 DataContext = vm
             };
+            // shortcomings [3]
+            mainWindow.myOnClosing();
             mainWindow.Show();
         }
     }

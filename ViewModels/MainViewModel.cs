@@ -73,7 +73,12 @@ namespace isPlayer.ViewModels
         private TrackItem? currentTrack;
         private bool isDraggingProgress = false;
 
-	    // bug issue [2-2] vvv 
+        // shortcomings issue [3] vvv 
+        [ObservableProperty]
+        private string trackTitle = string.Empty;
+        public event Action? RequestClose;
+
+        // bug issue [2-2] vvv 
         private bool eventChecked = false;
 
 	    // bug issue [1] vvv 
@@ -217,6 +222,11 @@ namespace isPlayer.ViewModels
             CurrentTime = "00:00";
             TotalTime = "00:00";
             StatusText = "Ready";
+
+            // shortcomings issue [3] vvv
+            TrackTitle = string.Empty;
+            RequestClose?.Invoke();
+            // shortcomings issue [3] ^^^
         }
 
         [RelayCommand]
@@ -275,6 +285,12 @@ namespace isPlayer.ViewModels
 
                 MaxProgress = audioService.TotalTime.TotalSeconds;
                 UpdateStatusForPlaying();
+
+                // shortcomings [3] vvv
+                var fileInfo = new FileInfo(currentTrack.FilePath);
+                TrackTitle = $"[{currentTrack.Artist}] {currentTrack.Title}";
+                RequestClose?.Invoke();
+                // shortcomings [3] ^^^
 
                 // Update selection
                 if (SelectedPlaylist != null)
@@ -491,7 +507,7 @@ namespace isPlayer.ViewModels
                            $"Sample Rate: {audioService.SampleRate} Hz | " +
                            $"Channels: {audioService.Channels} | " +
                            $"Bit Depth: {audioService.BitsPerSample} bit | " +
-                           $"File Size: {fileInfo.Length / 1024 / 1024:F2} MB";
+                           $"File Size: {fileInfo.Length / 1024.0 / 1024.0:F2} MB";
             }
         }
     }
