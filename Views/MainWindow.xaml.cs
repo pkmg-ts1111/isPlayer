@@ -1,11 +1,13 @@
-﻿using System;
+﻿using isPlayer.Models;
+using isPlayer.ViewModels;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using isPlayer.ViewModels;
-using isPlayer.Models;
 
 namespace isPlayer.Views
 {
@@ -193,6 +195,26 @@ namespace isPlayer.Views
                 foreach (var item in clipboard)
                 {
                     ViewModel.SelectedPlaylist.Tracks.Add(item);
+                }
+            }
+        }
+
+        // features [1] vvvvv
+        private void MenuOpenFolder_Click(object sender, RoutedEventArgs e)
+        {
+            if (FindListView() is ListView listView)
+            {
+                if (listView.SelectedItem is TrackItem track)
+                {
+                    var filePath = track.FilePath;
+                    if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                        return;
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "explorer.exe",
+                        Arguments = $"/select,\"{filePath}\"",
+                        UseShellExecute = true
+                    });
                 }
             }
         }

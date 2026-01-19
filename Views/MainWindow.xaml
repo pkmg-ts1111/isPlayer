@@ -212,6 +212,8 @@
                                 <MenuItem Header="Cut" Click="MenuCut_Click"/>
                                 <MenuItem Header="Delete" Click="MenuDelete_Click"/>
                                 <MenuItem Header="Paste" Click="MenuPaste_Click"/>
+                                <Separator/>
+                                <MenuItem Header="Open containing folder" Click="MenuOpenFolder_Click"/>
                             </ContextMenu>
                         </ListView.ContextMenu>
                     </ListView>

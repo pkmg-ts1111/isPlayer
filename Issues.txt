@@ -23,6 +23,8 @@ Shortcomings:
 ====
 Feature Requests:
 1. playlist 的 ContextMenu 新增 Open containing folder
+  -> 已新增 Open containing folder 功能
+2. playlist 新增 Drag & Drop 變更曲目順序的功能
 
 
 ====
