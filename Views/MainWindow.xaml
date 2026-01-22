@@ -170,6 +170,8 @@
                               Drop="ListView_Drop"
                               DragEnter="ListView_DragEnter"
                               MouseDoubleClick="ListView_MouseDoubleClick"
+                              PreviewMouseLeftButtonDown="ListView_PreviewMouseLeftButtonDown"
+                              PreviewMouseMove="ListView_PreviewMouseMove"
                               SelectionMode="Extended"
                               Background="#444444"
                               AlternationCount="2">

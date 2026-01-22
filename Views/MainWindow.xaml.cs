@@ -1,6 +1,4 @@
-﻿using isPlayer.Models;
-using isPlayer.ViewModels;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -8,6 +6,10 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using isPlayer.Models;
+using isPlayer.ViewModels;
+using isPlayer.Helper;
 
 namespace isPlayer.Views
 {
@@ -15,6 +17,10 @@ namespace isPlayer.Views
     {
         private MainViewModel ViewModel => (MainViewModel)DataContext;
         private List<TrackItem> clipboard = new();
+
+        // features [2] vvv
+        private Point _dragStartPoint;
+        private ListViewItem _draggedItem;
 
         public MainWindow()
         {
@@ -41,14 +47,7 @@ namespace isPlayer.Views
             set
             {
                 var appData = new AppData();
-                if (value != string.Empty)
-                {
-                    _appTitle = $"{value}";
-                }
-                else
-                {
-                    _appTitle = $"{appData.AppName} v{appData.AppVersion}";
-                }
+                _appTitle = (value == string.Empty) ? $"{appData.AppName} v{appData.AppVersion}" : $"{value}";
                 Title = _appTitle;
             }
         }
@@ -69,6 +68,17 @@ namespace isPlayer.Views
             ViewModel.StopDraggingProgress();
         }
 
+        private void ListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is ListView listView && listView.SelectedItem is TrackItem)
+            {
+                ViewModel.PlayCommand.Execute(null);
+                // shortcomings [3]
+                appTitle = ViewModel.TrackTitle;
+            }
+        }
+
+
         private void ListView_DragEnter(object sender, DragEventArgs e)
         {
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
@@ -77,6 +87,7 @@ namespace isPlayer.Views
             }
         }
 
+        // features [2] vvv ----------------
         private void ListView_Drop(object sender, DragEventArgs e)
         {
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
@@ -95,17 +106,107 @@ namespace isPlayer.Views
                     }
                 }
             }
-        }
-
-        private void ListView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is ListView listView && listView.SelectedItem is TrackItem)
+            else if (e.Data.GetDataPresent(typeof(List<TrackItem>)))
             {
-                ViewModel.PlayCommand.Execute(null);
-                // shortcomings [3]
-                appTitle = ViewModel.TrackTitle;
+                var listView = (ListView)sender;
+                var draggedItems = (List<TrackItem>)e.Data.GetData(typeof(List<TrackItem>));
+                var collection = ViewModel.SelectedPlaylist?.Tracks;
+
+                if (draggedItems == null || collection == null || draggedItems.Count == 0)
+                    return;
+
+                var targetContainer = GetNearestContainer(listView, e.OriginalSource as DependencyObject);
+                var targetItem = targetContainer != null
+                    ? listView.ItemContainerGenerator.ItemFromContainer(targetContainer) as TrackItem
+                    : null;
+
+                int insertIndex = targetItem != null
+                    ? collection.IndexOf(targetItem)
+                    : collection.Count;
+
+                // 先依原本 index 排序
+                var ordered = draggedItems
+                    .Select(item => new { Item = item, Index = collection.IndexOf(item) })
+                    .OrderBy(x => x.Index)
+                    .ToList();
+
+                // 從後往前移除，避免 index 亂掉
+                for (int i = ordered.Count - 1; i >= 0; i--)
+                {
+                    collection.Remove(ordered[i].Item);
+                }
+                if (insertIndex > collection.Count) insertIndex = collection.Count;
+
+                // 維持原本相對順序 insert
+                foreach (var entry in ordered)
+                {
+                    collection.Insert(insertIndex++, entry.Item);
+                }
+
             }
         }
+
+        private void ListView_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            _dragStartPoint = e.GetPosition(null);
+        }
+
+        private static T FindAncestor<T>(DependencyObject current) where T : DependencyObject
+        {
+            while (current != null)
+            {
+                if (current is T target)
+                    return target;
+
+                current = VisualTreeHelper.GetParent(current);
+            }
+            return null;
+        }
+
+        private void ListView_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed)
+                return;
+
+            Point currentPos = e.GetPosition(null);
+
+            if (Math.Abs(currentPos.X - _dragStartPoint.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(currentPos.Y - _dragStartPoint.Y) < SystemParameters.MinimumVerticalDragDistance)
+                return;
+
+            var listView = (ListView)sender;
+
+            // 從 Item 開始拖
+            var item = FindAncestor<ListViewItem>((DependencyObject)e.OriginalSource);
+            if (item == null)
+                return;
+
+            var selectedItems = listView.SelectedItems.Cast<TrackItem>().ToList();
+            if (selectedItems.Count == 0)
+                return;
+
+            DragDrop.DoDragDrop(
+                listView,
+                new DataObject(typeof(List<TrackItem>), selectedItems),
+                DragDropEffects.Move
+            );
+        }
+
+        private static ListViewItem GetNearestContainer(ListView listView, DependencyObject source)
+        {
+            var item = VisualUpwardSearch<ListViewItem>(source);
+            return item;
+        }
+
+        private static T VisualUpwardSearch<T>(DependencyObject source) where T : DependencyObject
+        {
+            while (source != null && source is not T)
+            {
+                source = VisualTreeHelper.GetParent(source);
+            }
+            return source as T;
+        }
+        // features [2] ^^^ ----------------
 
         private void TabControl_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
         {
@@ -161,15 +262,43 @@ namespace isPlayer.Views
 
         private void MenuCopy_Click(object sender, RoutedEventArgs e)
         {
+            var listView = ContextMenuHelper.GetPlacement<ListView>(sender);
+            if (listView?.SelectedItems.Count > 0)
+            {
+                clipboard = listView.SelectedItems.Cast<TrackItem>().ToList();
+            }
+            /* keep origin code for reference
             if (FindListView() is ListView listView && listView.SelectedItems.Count > 0)
             {
                 clipboard = listView.SelectedItems.Cast<TrackItem>().ToList();
             }
+            */
         }
+        /* keep origin code for reference
+        private ListView? FindListView()
+        {
+            return FindVisualChild<ListView>(this);
+        }
+
+        private static T? FindVisualChild<T>(DependencyObject obj) where T : DependencyObject
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(obj); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(obj, i);
+                if (child is T t)
+                    return t;
+                var result = FindVisualChild<T>(child);
+                if (result != null)
+                    return result;
+            }
+            return null;
+        }
+        */
 
         private void MenuCut_Click(object sender, RoutedEventArgs e)
         {
-            if (FindListView() is ListView listView && listView.SelectedItems.Count > 0)
+            var listView = ContextMenuHelper.GetPlacement<ListView>(sender);
+            if (listView?.SelectedItems.Count > 0)
             {
                 clipboard = listView.SelectedItems.Cast<TrackItem>().ToList();
                 MenuDelete_Click(sender, e);
@@ -178,8 +307,11 @@ namespace isPlayer.Views
 
         private void MenuDelete_Click(object sender, RoutedEventArgs e)
         {
-            if (FindListView() is ListView listView && ViewModel.SelectedPlaylist != null)
+            
+            if (ViewModel.SelectedPlaylist != null)
             {
+                var listView = ContextMenuHelper.GetPlacement<ListView>(sender);
+                if (listView is null) return;
                 var itemsToRemove = listView.SelectedItems.Cast<TrackItem>().ToList();
                 foreach (var item in itemsToRemove)
                 {
@@ -202,41 +334,20 @@ namespace isPlayer.Views
         // features [1] vvvvv
         private void MenuOpenFolder_Click(object sender, RoutedEventArgs e)
         {
-            if (FindListView() is ListView listView)
+            if ( ContextMenuHelper.GetPlacement<ListView>(sender)?.SelectedItem is TrackItem track )
             {
-                if (listView.SelectedItem is TrackItem track)
+                var filePath = track.FilePath;
+                if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                    return;
+                Process.Start(new ProcessStartInfo
                 {
-                    var filePath = track.FilePath;
-                    if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
-                        return;
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = "explorer.exe",
-                        Arguments = $"/select,\"{filePath}\"",
-                        UseShellExecute = true
-                    });
-                }
+                    FileName = "explorer.exe",
+                    Arguments = $"/select,\"{filePath}\"",
+                    UseShellExecute = true
+                });
             }
         }
 
-        private ListView? FindListView()
-        {
-            return FindVisualChild<ListView>(this);
-        }
-
-        private static T? FindVisualChild<T>(DependencyObject obj) where T : DependencyObject
-        {
-            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(obj); i++)
-            {
-                var child = System.Windows.Media.VisualTreeHelper.GetChild(obj, i);
-                if (child is T t)
-                    return t;
-                var result = FindVisualChild<T>(child);
-                if (result != null)
-                    return result;
-            }
-            return null;
-        }
 
         // shortcomings [3] vvv
         private void UpdateTitle()

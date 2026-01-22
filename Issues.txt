@@ -25,6 +25,7 @@ Feature Requests:
 1. playlist 的 ContextMenu 新增 Open containing folder
   -> 已新增 Open containing folder 功能
 2. playlist 新增 Drag & Drop 變更曲目順序的功能
+  -> 已新增此功能，但操作上不夠直覺，未來可再優化
 
 
 ====
@@ -34,3 +35,13 @@ Miscellaneous:
 2. RepeatMode.Normal 改為 RepeatMode.None、repeatIcon 從 ⟳ 改為 ➡️
 3. 使用自定 icon
 4. StatusBar 修正檔案大小的顯示格式
+5. cursor follows playback
+
+
+====
+Code Review:
+1. FindListView() 透過 VirtualTree 找 ListView，有不確定性，不利後續擴充
+  -> 新增泛型 GetPlacement<T> 來取得 ContextMenu 的目標控制項
+
+
+==== end of Issues.txt ====

@@ -61,9 +61,6 @@ namespace isPlayer.ViewModels
         private bool isPrevNextEnabled = false;
 
         [ObservableProperty]
-        private string playPauseIcon = "▶";
-
-        [ObservableProperty]
         private string repeatIcon = "➡️";
 
         [ObservableProperty]
@@ -431,6 +428,8 @@ namespace isPlayer.ViewModels
         {
             if (!isDraggingProgress && audioService.CurrentState == Common.PlayState.Playing)
             {
+                if(selectedPlaylist != null)
+                    selectedPlaylist.SelectedTrack = currentTrack;
                 Progress = audioService.CurrentTime.TotalSeconds;
                 CurrentTime = audioService.CurrentTime.ToString(@"mm\:ss");
                 TotalTime = audioService.TotalTime.ToString(@"mm\:ss");
@@ -494,8 +493,6 @@ namespace isPlayer.ViewModels
             IsPlayEnabled = true;
             IsPauseEnabled = audioService.CurrentState != Common.PlayState.Stopped;
             IsPrevNextEnabled = audioService.CurrentState != Common.PlayState.Stopped;
-
-            PlayPauseIcon = audioService.CurrentState == Common.PlayState.Playing ? "⏸" : "▶";
         }
 
         private void UpdateStatusForPlaying()
